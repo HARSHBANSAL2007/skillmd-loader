@@ -48,7 +48,7 @@ a wall-time guarantee. Content may be malformed or deceptive within those limits
 
 ## Reporting
 
-During local review, report issues privately to the maintainer. Include the version,
-platform, filesystem and a minimal synthetic reproduction. Avoid attaching real
-skills, credentials, full local paths or private configuration. Set up a private
-reporting channel before any public release.
+Use [GitHub's private vulnerability reporting form](https://github.com/HARSHBANSAL2007/skillmd-loader/security/advisories/new)
+to report security issues. Include the version, platform, filesystem and a
+minimal synthetic reproduction. Avoid attaching real skills, credentials, full
+local paths or private configuration.
