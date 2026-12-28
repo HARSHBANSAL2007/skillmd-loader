@@ -32,8 +32,7 @@ assert document.instructions == "Group supplies by category.\n"
 
 ## Discover and read a local package
 
-With a package at `project-skills/plan-a-picnic/SKILL.md` and a UTF-8 file at
-`project-skills/plan-a-picnic/references/checklist.md`:
+From a source checkout, use the bundled [meeting notes skill](examples/skills/meeting-notes/SKILL.md):
 
 ~~~python
 from pathlib import Path
@@ -41,17 +40,17 @@ from pathlib import Path
 from skillmd_loader import SkillLoader
 
 # Resolve a root only when you trust its final destination.
-roots = [Path("project-skills").resolve(), Path("shared-skills").resolve()]
+roots = [Path("examples/skills").resolve()]
 loader = SkillLoader(roots)
 result = loader.discover()
 
 for diagnostic in result.diagnostics:
     print(diagnostic.code, diagnostic.path, diagnostic.winner)
 
-skill = result.get("plan-a-picnic")
+skill = result.get("meeting-notes")
 if skill:
     instructions = loader.load_instructions(skill)
-    checklist = loader.load_resource(skill, "references/checklist.md", max_bytes=8192)
+    template = loader.load_resource(skill, "references/template.md", max_bytes=8192)
 ~~~
 
 Roots are scanned in the supplied order and immediate child directories are scanned
@@ -72,7 +71,7 @@ skills. Names use Unicode lowercase alphanumerics and single hyphens, with
 NFKC normalization for matching. A text-only caller can supply `expected_name`
 to check the directory name. `allowed-tools` remains descriptive data.
 
-Choose `ValidationMode.COMPATIBILITY` or `mode="compatibility"` explicitly on
+Choose `ValidationMode.COMPATIBILITY` or `mode="compatibility"` (`"compat"` is an alias) on
 `parse_skill` or `SkillLoader`. This accepts ASCII legacy names with underscores,
 case folding and consecutive or trailing hyphens. It preserves extension fields
 and structured JSON-style metadata, accepts a string list for `allowed-tools`
@@ -80,7 +79,7 @@ and handles plain colon-containing values in `description`, `argument-hint`, and
 `when_to_use`. It does not attempt to emulate a specific agent runtime.
 
 Both modes require UTF-8, cap manifests at 512 KiB, and reject duplicate YAML keys,
-aliases, merges, unsupported tags and oversized or deeply nested frontmatter. Each
+anchors, aliases, merges, explicit tags and oversized or deeply nested frontmatter. Each
 resource read is capped at 512 KiB. Each scanned directory is capped at 2,048
 entries. Metadata maps and lists use read-only mappings and tuples.
 
@@ -89,6 +88,7 @@ entries. Metadata maps and lists use read-only mappings and tuples.
 | API | Result |
 | --- | --- |
 | `parse_skill(content, *, mode, expected_name)` | `SkillDocument` with metadata and Markdown instructions |
+| `discover_skills(roots, *, mode)` | Discover local packages without retaining a loader |
 | `SkillLoader(roots, *, mode).discover()` | `DiscoveryResult` with immutable tuples of skills and diagnostics |
 | `DiscoveryResult.get(name)` | The first valid `Skill` for the normalized name, or `None` |
 | `load_instructions(skill)` | The Markdown body from the verified manifest |

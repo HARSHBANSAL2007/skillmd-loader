@@ -13,6 +13,12 @@ class ValidationMode(StrEnum):
     STRICT = "strict"
     COMPATIBILITY = "compatibility"
 
+    @classmethod
+    def _missing_(cls, value: object) -> "ValidationMode | None":
+        if value == "compat":
+            return cls.COMPATIBILITY
+        return None
+
 
 class SkillError(Exception):
     """Base error for skill content and filesystem operations."""

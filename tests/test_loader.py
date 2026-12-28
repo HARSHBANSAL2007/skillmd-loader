@@ -13,6 +13,7 @@ from skillmd_loader import (
     SkillLoader,
     SkillParseError,
     SkillPathError,
+    discover_skills,
 )
 
 
@@ -67,6 +68,21 @@ def test_loader_compatibility_mode(root, make_skill):
     assert loader.load_instructions(skill) == "Group supplies by category.\n"
 
 
+def test_discover_skills_supports_the_compat_alias(root, make_skill):
+    make_skill(root, "route_map")
+    result = discover_skills([root], mode="compat")
+    assert result == SkillLoader([root], mode="compatibility").discover()
+    assert result.get("route_map") is not None
+
+
+def test_bundled_example():
+    examples = Path(__file__).resolve().parents[1] / "examples" / "skills"
+    loader = SkillLoader([examples])
+    (skill,) = loader.discover().skills
+    assert "Leave the owner blank" in loader.load_instructions(skill)
+    assert loader.load_resource(skill, "references/template.md").startswith("# Meeting summary")
+
+
 def test_bounded_loads_and_changed_manifest(root, make_skill):
     directory = make_skill(root, "picnic")
     references = directory / "references"
@@ -111,6 +127,7 @@ def test_bounded_loads_and_changed_manifest(root, make_skill):
         "assets/../item",
         "a:stream",
         "a\0b",
+        "a\x7fb",
         "a. ",
         "a.",
         "aux.txt",
@@ -137,6 +154,8 @@ def test_forged_location_and_root_are_denied(root, make_skill):
     (skill,) = loader.discover().skills
     with pytest.raises(SkillPathError):
         loader.load_instructions(replace(skill, root=root.parent))
+    with pytest.raises(SkillPathError, match="configured roots"):
+        loader.load_instructions(replace(skill, root=root.with_name(root.name.upper())))
     with pytest.raises(SkillPathError):
         loader.load_instructions(replace(skill, directory_name="../picnic"))
     with pytest.raises(SkillChangedError):

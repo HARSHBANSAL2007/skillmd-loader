@@ -1,6 +1,6 @@
 """Parse, discover and read Agent Skills without running their contents."""
 
-from ._loader import MAX_RESOURCE_BYTES, SkillLoader
+from ._loader import MAX_RESOURCE_BYTES, SkillLoader, discover_skills
 from ._models import (
     Diagnostic,
     DiagnosticCode,
@@ -37,5 +37,6 @@ __all__ = [
     "SkillPathError",
     "SkillValidationError",
     "ValidationMode",
+    "discover_skills",
     "parse_skill",
 ]

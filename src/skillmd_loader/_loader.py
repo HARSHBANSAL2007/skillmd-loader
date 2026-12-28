@@ -40,9 +40,10 @@ class SkillLoader:
     def __init__(
         self, roots: Iterable[str | os.PathLike[str]], *, mode: ValidationMode | str = ValidationMode.STRICT
     ) -> None:
-        if isinstance(roots, (str, os.PathLike)):
+        if isinstance(roots, (str, bytes, os.PathLike)):
             raise TypeError("Pass an iterable of skill roots, such as [path].")
-        self._roots = tuple(dict.fromkeys(Path(os.path.abspath(root)) for root in roots))
+        absolute_roots = dict.fromkeys(os.path.abspath(root) for root in roots)
+        self._roots = tuple(Path(root) for root in absolute_roots)
         self._mode = ValidationMode(mode)
 
     @property
@@ -109,10 +110,11 @@ class SkillLoader:
 
     @contextmanager
     def _verified(self, skill: Skill) -> Iterator[tuple[Directory, str]]:
-        if skill.root not in self.roots or skill.directory_name.startswith("."):
+        configured = next((root for root in self.roots if str(root) == str(skill.root)), None)
+        if configured is None or skill.directory_name.startswith("."):
             raise SkillPathError("Skill is outside the configured roots.")
         try:
-            with open_root(skill.root) as root, root.child(skill.directory_name) as directory:
+            with open_root(configured) as root, root.child(skill.directory_name) as directory:
                 if _MANIFEST not in directory.names():
                     raise SkillChangedError("Skill manifest is missing. Discover the skill again.")
                 raw = directory.read(_MANIFEST, MAX_SKILL_BYTES)
@@ -152,3 +154,10 @@ class SkillLoader:
     def load_resource(self, skill: Skill, path: str, *, max_bytes: int = MAX_RESOURCE_BYTES) -> str:
         """Read a named UTF-8 resource as untrusted text."""
         return _decode(self.read_resource(skill, path, max_bytes=max_bytes))
+
+
+def discover_skills(
+    roots: Iterable[str | os.PathLike[str]], *, mode: ValidationMode | str = ValidationMode.STRICT
+) -> DiscoveryResult:
+    """Discover skills without retaining a loader instance."""
+    return SkillLoader(roots, mode=mode).discover()

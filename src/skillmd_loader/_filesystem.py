@@ -23,7 +23,7 @@ def validate_part(part: str) -> None:
         not part
         or part in {".", ".."}
         or part.endswith((".", " "))
-        or any(char in r'/\:"<>|?*' or ord(char) < 32 for char in part)
+        or any(char in r'/\:"<>|?*' or ord(char) < 32 or ord(char) == 127 for char in part)
         or _RESERVED_DEVICE.fullmatch(part.split(".", 1)[0].rstrip(" "))
     ):
         raise SkillPathError("Invalid path component.")

@@ -28,7 +28,7 @@ if your application handles packages supplied alongside hostile filesystem acces
   contain secrets.
 - Files must be regular and single-linked. The reader caps actual bytes read as
   well as checking the initial file size. YAML restrictions in both modes include
-  duplicate-key, tag, alias, merge, depth and node limits.
+  duplicate-key, explicit-tag, anchor, alias, merge, depth and node checks.
 - The manifest digest is compared again on each load. Rediscover if a manifest
   changes. Resource contents can change independently of the manifest.
 

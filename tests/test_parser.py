@@ -87,8 +87,11 @@ def test_strict_validation(frontmatter):
         manifest("metadata: {? [one, two]: value}\n"),
         manifest("metadata: {source: &source facts, copy: *source}\n"),
         manifest("metadata: &cycle {next: *cycle}\n"),
+        manifest("metadata: {unused: &anchor value}\n"),
         manifest("metadata: {<<: {edition: one}}\n"),
         manifest("metadata: {edition: !unexpected one}\n"),
+        manifest("metadata: {edition: !!str one}\n"),
+        manifest('metadata: {edition: "\\uD800"}\n'),
     ],
 )
 @pytest.mark.parametrize("mode", list(ValidationMode))

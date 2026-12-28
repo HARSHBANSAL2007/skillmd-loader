@@ -44,6 +44,8 @@ only-include = [
     "SECURITY.md",
     "CONTRIBUTING.md",
     "LICENSE",
+    "examples/skills/meeting-notes/SKILL.md",
+    "examples/skills/meeting-notes/references/template.md",
     "src/skillmd_loader/__init__.py",
     "src/skillmd_loader/_filesystem.py",
     "src/skillmd_loader/_loader.py",

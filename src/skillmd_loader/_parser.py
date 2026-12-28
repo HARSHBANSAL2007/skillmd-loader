@@ -40,6 +40,11 @@ class _SkillYAML(yaml.SafeLoader):
     def compose_node(self, parent: Node | None, index: Node | int | None) -> Node:
         if self.check_event(AliasEvent):
             raise SkillParseError("YAML aliases are disabled.")
+        event = self.peek_event()  # type: ignore[no-untyped-call]  # PyYAML's stub omits the signature.
+        if getattr(event, "anchor", None) is not None:
+            raise SkillParseError("YAML anchors are disabled.")
+        if getattr(event, "tag", None) is not None:
+            raise SkillParseError("Explicit YAML tags are disabled.")
         self._nodes += 1
         if self._nodes > 500 or self._depth >= 20:
             raise SkillLimitError("YAML frontmatter exceeds its node or depth limit.")
@@ -52,7 +57,13 @@ class _SkillYAML(yaml.SafeLoader):
     def construct_object(self, node: Node, deep: bool = False) -> object:
         if node.tag not in _SAFE_TAGS:
             raise SkillParseError("YAML frontmatter contains an unsupported tag.")
-        return super().construct_object(node, deep=deep)
+        value: object = super().construct_object(node, deep=deep)
+        if isinstance(value, str):
+            try:
+                value.encode("utf-8")
+            except UnicodeEncodeError:
+                raise SkillParseError("YAML frontmatter contains invalid Unicode.") from None
+        return value
 
     def construct_unique_mapping(self, node: MappingNode) -> dict[str, object]:
         values: dict[str, object] = {}
