@@ -1,0 +1,39 @@
+name: Publish verified v0.1.0 to PyPI
+
+on:
+  push:
+    branches:
+      - release/publish-v0.1.0
+    paths:
+      - .github/workflows/publish-v0.1.0.yml
+
+permissions: {}
+
+jobs:
+  publish:
+    if: github.repository == 'HARSHBANSAL2007/skillmd-loader'
+    runs-on: ubuntu-latest
+    environment: pypi-v0-1-0
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Download and verify the exact approved archives
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          tag_ref="repos/$GITHUB_REPOSITORY/git/ref/tags/v0.1.0"
+          test "$(gh api "$tag_ref" --jq '.object.type')" = "tag"
+          tag_sha="$(gh api "$tag_ref" --jq '.object.sha')"
+          test "$(gh api "repos/$GITHUB_REPOSITORY/git/tags/$tag_sha" --jq '.object.sha')" = "c76900d3e8fc674ffb385c48639522f2f224442d"
+          gh release download v0.1.0 --repo "$GITHUB_REPOSITORY" --dir dist \
+            --pattern 'skillmd_loader-0.1.0-py3-none-any.whl' \
+            --pattern 'skillmd_loader-0.1.0.tar.gz'
+          sha256sum --strict --check <<'SHA256'
+          3d10da6cdc5dd11539dd766d1825419e3787b4343a44dd97eee7ab2cdac62ddb  dist/skillmd_loader-0.1.0-py3-none-any.whl
+          066808fab63fcf6c4d00c0bde49b8c67d91c56f37f88731b8fa6a0f9913ce2ce  dist/skillmd_loader-0.1.0.tar.gz
+          SHA256
+      - name: Publish to PyPI
+        uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
